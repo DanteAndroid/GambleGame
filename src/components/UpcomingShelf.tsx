@@ -2,6 +2,7 @@ import { ArrowUp } from 'lucide-react';
 import type { UpcomingMangaSeries } from '../types/gamble';
 import { getUpcomingVoteCount } from '../utils/gambleFilters';
 import { getThumbImageUrl } from '../utils/imageUrl';
+import { CoverImage } from './CoverImage';
 
 interface UpcomingShelfProps {
   upcomingSeries: readonly UpcomingMangaSeries[];
@@ -67,13 +68,11 @@ export function UpcomingShelf({
                     aria-label={`查看待收录作品《${item.title}》详情`}
                     className="w-[76px] shrink-0 aspect-[128/182] overflow-hidden bg-[var(--bg-img)] cover-plate-shadow ring-1 ring-[var(--img-ring)] cursor-pointer group"
                   >
-                    <img
+                    <CoverImage
                       src={getThumbImageUrl(item.coverUrl)}
                       alt={`《${item.title}》漫画封面`}
                       loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover block group-hover:scale-[1.04] transition-transform duration-300"
+                      className="w-full h-full object-cover block group-hover:scale-[1.04] transition-[opacity,transform] duration-300"
                     />
                   </button>
 

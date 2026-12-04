@@ -15,6 +15,8 @@ const SERIES_SEARCH_ALIASES: Record<MangaSeriesId, string> = {
   'gambling-emperor-zero': '赌博霸王传 零 賭博覇王伝 零 zero 宇海零 福本伸行 梦想王国',
   'one-outs': '超智游戏 one outs oneouts 渡久地东亚 甲斐谷忍 棒球 彩珠',
   'acma-game': '恶魔游戏 acma game acmagame アクマゲーム meeb 惠广史 织田照朝 上杉潜夜 恶魔之钥 冈格尼尔',
+  'the-genius': '游戏的法则 the genius thegenius 더 지니어스 郑中渊 tvn 洪榛浩 张东民 李相敏 吴贤敏 石榴石 死斗',
+  'devils-plan': '魔鬼的计谋 devil plan devils plan 데블스 플랜 郑中渊 netflix 河锡辰 轨道 李世石 郑贤圭 死亡空间 皮斯',
 };
 
 const GAMBLE_SEARCH_ALIASES: Record<string, string> = {
@@ -33,6 +35,26 @@ const GAMBLE_SEARCH_ALIASES: Record<string, string> = {
   'acma-judge-and-fire': '金枪银枪 金枪与银枪 金の銃 银の銃',
   'acma-five-spell-survival': '五字战斗 5spell 万中五选 5スペル',
   'acma-word-investigation': '三词究明 猜词 三个单词',
+  'genius-123-game': '123游戏 一二三游戏 1,2,3游戏',
+  'genius-scamming-horse': '欺诈赛马 骗局赛马',
+  'genius-open-pass': 'open pass 公开跳过 红黑交替',
+  'genius-kongs-dilemma': '孔的困境 洪榛浩困境 kong dilemma',
+  'genius-indian-poker': '印地安扑克 额头扑克 indian poker',
+  'genius-food-chain': '生态链 动物捕食 food chain',
+  'genius-black-and-white': '黑白砖 黑白对决 black and white',
+  'genius-twelve-janggi': '12将棋 动物将棋 twelve janggi',
+  'genius-horror-race': '惊悚赛跑 怪物赛跑 horror race',
+  'genius-garnet-thief': '宝石小偷 garnet thief',
+  'devils-virus-game': '生化危机 恐怖分子 解药 virus game',
+  'devils-rules-race': '规则赛跑 变轨掷骰 rules race',
+  'devils-secret-number': '隐藏数字 盲数计算 secret number',
+  'devils-zoo': '动物园卡位 zoo',
+  'devils-laying-grass': '铺草地 圈地拼图 laying grass',
+  'devils-equation-hilo': '算式高低 算式扑克 hi-lo equation hilo',
+  'devils-nine-mens-morris': '成三棋 九子成三 nine mens morris',
+  'devils-crooked-cops': '黑警 腐败警官 crooked cops 死亡空间',
+  'devils-unknown': '未知棋盘 隐藏规则 unknown 死亡空间',
+  'devils-balance-mancala': '平衡播棋 播棋 mancala 死亡空间',
 };
 
 function normalizeText(raw: string): string {
@@ -295,6 +317,8 @@ export function getSeriesCounts(
     'gambling-emperor-zero': 0,
     'one-outs': 0,
     'acma-game': 0,
+    'the-genius': 0,
+    'devils-plan': 0,
   };
 
   for (const record of records) {

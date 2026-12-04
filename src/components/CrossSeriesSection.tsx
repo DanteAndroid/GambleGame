@@ -4,6 +4,7 @@ import type { GambleRecord, MangaSeriesId, MangaSeriesInfo } from '../types/gamb
 import { getCrossSeriesRecommendations } from '../utils/gambleRecommendations';
 import { getThumbImageUrl, hasLocalAsset } from '../utils/imageUrl';
 import { MangaSilhouette } from './MangaSilhouette';
+import { CoverImage } from './CoverImage';
 
 interface CrossSeriesSectionProps {
   currentGamble: GambleRecord;
@@ -124,7 +125,7 @@ export function CrossSeriesSection({
                 }}
                 className="collector-card-interactive group flex items-stretch bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)]"
               >
-                <div className="w-[74px] sm:w-[78px] shrink-0 aspect-[128/182] sm:aspect-auto bg-[var(--bg-img)] border-r border-[var(--border-hairline)] overflow-hidden">
+                <div className="relative w-[74px] sm:w-[78px] shrink-0 aspect-[128/182] sm:aspect-auto bg-[var(--bg-img)] border-r border-[var(--border-hairline)] overflow-hidden">
                   {imageBroken ? (
                     <div
                       className="w-full h-full bg-[#09090B] flex items-center justify-center p-2.5"
@@ -133,14 +134,12 @@ export function CrossSeriesSection({
                       <MangaSilhouette motif={gamble.motif} className="w-12 h-auto" />
                     </div>
                   ) : (
-                    <img
+                    <CoverImage
                       src={getThumbImageUrl(gamble.artworkUrl)}
                       alt={gamble.title}
                       loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
                       onError={() => markImageFailed(imgKey)}
-                      className={`w-full h-full object-cover block ${
+                      className={`w-full h-full sm:absolute sm:inset-0 object-cover block ${
                         gamble.cardImagePosition ?? 'object-center'
                       }`}
                     />

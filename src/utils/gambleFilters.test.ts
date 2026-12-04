@@ -6,6 +6,7 @@ import { GAMBLE_RECORDS, MANGA_SERIES, UPCOMING_MANGA_SHELF } from '../data/gamb
 import { GAMBLE_BACKGROUNDS } from '../data/gambleBackgrounds';
 import { SERIES_BACKGROUNDS } from '../data/seriesBackgrounds';
 import { CUSTOM_DIAGRAM_IDS, hasCustomDiagram } from '../components/GambleFlowDiagram';
+import { OPTIMIZED_ASSET_PATHS } from '../data/optimizedImages';
 import {
   filterGambles,
   getAdjacentGambleIds,
@@ -17,7 +18,7 @@ import {
   toggleVoteList,
 } from './gambleFilters';
 
-test('getSeriesCounts totals match canonical dataset across all 10 series', () => {
+test('getSeriesCounts totals match canonical dataset across all 12 series', () => {
   const counts = getSeriesCounts(GAMBLE_RECORDS);
   assert.equal(counts.usogui, 21);
   assert.equal(counts['liar-game'], 10);
@@ -29,42 +30,57 @@ test('getSeriesCounts totals match canonical dataset across all 10 series', () =
   assert.equal(counts['gambling-emperor-zero'], 10);
   assert.equal(counts['one-outs'], 9);
   assert.equal(counts['acma-game'], 14);
-  assert.equal(counts.all, 115);
-  assert.equal(MANGA_SERIES.length, 10);
+  assert.equal(counts['the-genius'], 10);
+  assert.equal(counts['devils-plan'], 10);
+  assert.equal(counts.all, 135);
+  assert.equal(MANGA_SERIES.length, 12);
   assert.equal(UPCOMING_MANGA_SHELF.length, 0);
 });
 
-test('every gamble has a unique local original manga artworkUrl, existing gallery files, and complete fields', () => {
-  const artworkUrls = GAMBLE_RECORDS.map((g) => g.artworkUrl);
-  const uniqueUrls = new Set(artworkUrls);
-  assert.equal(
-    uniqueUrls.size,
-    GAMBLE_RECORDS.length,
-    'Every gamble must have its own dedicated artwork without duplicates'
-  );
+test('every gamble has a valid volume cover or dedicated artwork, existing optimized gallery files, and complete fields', () => {
+  const nonMangaSeries = new Set(['the-genius', 'devils-plan']);
 
   for (const series of [...MANGA_SERIES, ...UPCOMING_MANGA_SHELF]) {
     assert.ok(
       series.coverUrl.startsWith('/assets/manga/'),
-      `${series.id} must have a local original manga coverUrl`
+      `${series.id} must have a local coverUrl`
     );
     const coverFile = path.join(process.cwd(), 'public', series.coverUrl);
     assert.ok(fs.existsSync(coverFile), `Missing cover file: ${coverFile}`);
+    assert.ok(OPTIMIZED_ASSET_PATHS.has(series.coverUrl), `Unoptimized cover: ${series.coverUrl}`);
   }
 
   for (const gamble of GAMBLE_RECORDS) {
-    assert.ok(
-      gamble.artworkUrl.startsWith('/assets/'),
-      `${gamble.id} must use a downloaded original manga asset under /assets/`
-    );
+    if (nonMangaSeries.has(gamble.seriesId)) {
+      assert.ok(
+        gamble.artworkUrl.startsWith('/assets/manga/'),
+        `${gamble.id} must use a local asset under /assets/manga/`
+      );
+    } else {
+      assert.ok(
+        gamble.artworkUrl.startsWith('/assets/manga/vol/'),
+        `${gamble.id} must use its corresponding manga volume cover under /assets/manga/vol/`
+      );
+    }
+
     const mainFile = path.join(process.cwd(), 'public', gamble.artworkUrl);
     assert.ok(fs.existsSync(mainFile), `Missing artwork file for ${gamble.id}: ${mainFile}`);
+    assert.ok(
+      OPTIMIZED_ASSET_PATHS.has(gamble.artworkUrl),
+      `Unoptimized artwork for ${gamble.id}: ${gamble.artworkUrl}`
+    );
 
     const gallery = gamble.galleryUrls ?? [];
     assert.ok(gallery.length >= 1, `${gamble.id} must have at least 1 gallery image`);
+    assert.equal(
+      gallery[0],
+      gamble.artworkUrl,
+      `${gamble.id} gallery[0] must match primary artworkUrl`
+    );
     for (const url of gallery) {
       const fp = path.join(process.cwd(), 'public', url);
       assert.ok(fs.existsSync(fp), `Missing gallery file for ${gamble.id}: ${fp}`);
+      assert.ok(OPTIMIZED_ASSET_PATHS.has(url), `Unoptimized gallery file for ${gamble.id}: ${url}`);
     }
 
     assert.ok(gamble.oneLineRule.trim().length > 6, `${gamble.id} should have oneLineRule`);
@@ -277,7 +293,7 @@ test('getCardParticipants shows win/lose tags when visible and strips them when 
 });
 
 test('every series and gamble record provides spoiler-free background knowledge', () => {
-  assert.equal(MANGA_SERIES.length, 10);
+  assert.equal(MANGA_SERIES.length, 12);
   for (const series of MANGA_SERIES) {
     const world = SERIES_BACKGROUNDS[series.id];
     assert.ok(world, `Missing SERIES_BACKGROUNDS for ${series.id}`);
@@ -285,7 +301,7 @@ test('every series and gamble record provides spoiler-free background knowledge'
     assert.ok(world.keyTerms.length >= 2, `Too few keyTerms for ${series.id}`);
   }
 
-  assert.equal(GAMBLE_RECORDS.length, 115);
+  assert.equal(GAMBLE_RECORDS.length, 135);
   for (const record of GAMBLE_RECORDS) {
     const bg = GAMBLE_BACKGROUNDS[record.id];
     assert.ok(bg, `Missing GAMBLE_BACKGROUNDS for ${record.id}`);
@@ -310,9 +326,15 @@ test('filterGambles matches updated Chinese gamble titles and search aliases', (
   assert.ok(byQuery('真伪心眼').includes('acma-true-or-false'));
   assert.ok(byQuery('金枪银枪').includes('acma-judge-and-fire'));
   assert.ok(byQuery('三单究明').includes('acma-word-investigation'));
+  assert.ok(byQuery('游戏的法则').includes('genius-open-pass'));
+  assert.ok(byQuery('The Genius').includes('genius-food-chain'));
+  assert.ok(byQuery('洪榛浩').includes('genius-open-pass'));
+  assert.ok(byQuery('魔鬼的计谋').includes('devils-virus-game'));
+  assert.ok(byQuery('死亡空间').includes('devils-crooked-cops'));
+  assert.ok(byQuery('平衡播棋').includes('devils-balance-mancala'));
 });
 
-test('custom interactive diagram registry covers all 115 canonical gambles cleanly', async () => {
+test('custom interactive diagram registry covers all 135 canonical gambles cleanly', async () => {
   const recordIds = new Set(GAMBLE_RECORDS.map((r) => r.id));
   assert.equal(CUSTOM_DIAGRAM_IDS.length, GAMBLE_RECORDS.length);
 
@@ -325,19 +347,33 @@ test('custom interactive diagram registry covers all 115 canonical gambles clean
   assert.equal(hasCustomDiagram('non-existent-gamble'), false);
 
   // Verify every lazy series module exports exact matching component entries
-  const [usogui, liar, kaiji, akagi, kakegurui, tomodachi, alice, zero, oneOuts, acmaGame] =
-    await Promise.all([
-      import('../components/diagrams/UsoguiDiagrams').then((m) => m.USOGUI_DIAGRAMS),
-      import('../components/diagrams/LiarGameDiagrams').then((m) => m.LIAR_GAME_DIAGRAMS),
-      import('../components/diagrams/KaijiDiagrams').then((m) => m.KAIJI_DIAGRAMS),
-      import('../components/diagrams/AkagiDiagrams').then((m) => m.AKAGI_DIAGRAMS),
-      import('../components/diagrams/KakeguruiDiagrams').then((m) => m.KAKEGURUI_DIAGRAMS),
-      import('../components/diagrams/TomodachiDiagrams').then((m) => m.TOMODACHI_DIAGRAMS),
-      import('../components/diagrams/AliceDiagrams').then((m) => m.ALICE_DIAGRAMS),
-      import('../components/diagrams/ZeroDiagrams').then((m) => m.ZERO_DIAGRAMS),
-      import('../components/diagrams/OneOutsDiagrams').then((m) => m.ONE_OUTS_DIAGRAMS),
-      import('../components/diagrams/AcmaGameDiagrams').then((m) => m.ACMA_GAME_DIAGRAMS),
-    ]);
+  const [
+    usogui,
+    liar,
+    kaiji,
+    akagi,
+    kakegurui,
+    tomodachi,
+    alice,
+    zero,
+    oneOuts,
+    acmaGame,
+    theGenius,
+    devilsPlan,
+  ] = await Promise.all([
+    import('../components/diagrams/UsoguiDiagrams').then((m) => m.USOGUI_DIAGRAMS),
+    import('../components/diagrams/LiarGameDiagrams').then((m) => m.LIAR_GAME_DIAGRAMS),
+    import('../components/diagrams/KaijiDiagrams').then((m) => m.KAIJI_DIAGRAMS),
+    import('../components/diagrams/AkagiDiagrams').then((m) => m.AKAGI_DIAGRAMS),
+    import('../components/diagrams/KakeguruiDiagrams').then((m) => m.KAKEGURUI_DIAGRAMS),
+    import('../components/diagrams/TomodachiDiagrams').then((m) => m.TOMODACHI_DIAGRAMS),
+    import('../components/diagrams/AliceDiagrams').then((m) => m.ALICE_DIAGRAMS),
+    import('../components/diagrams/ZeroDiagrams').then((m) => m.ZERO_DIAGRAMS),
+    import('../components/diagrams/OneOutsDiagrams').then((m) => m.ONE_OUTS_DIAGRAMS),
+    import('../components/diagrams/AcmaGameDiagrams').then((m) => m.ACMA_GAME_DIAGRAMS),
+    import('../components/diagrams/TheGeniusDiagrams').then((m) => m.THE_GENIUS_DIAGRAMS),
+    import('../components/diagrams/DevilsPlanDiagrams').then((m) => m.DEVILS_PLAN_DIAGRAMS),
+  ]);
 
   const allExportedIds = new Set([
     'e-card',
@@ -355,9 +391,11 @@ test('custom interactive diagram registry covers all 115 canonical gambles clean
     ...Object.keys(zero),
     ...Object.keys(oneOuts),
     ...Object.keys(acmaGame),
+    ...Object.keys(theGenius),
+    ...Object.keys(devilsPlan),
   ]);
 
-  assert.equal(allExportedIds.size, 115);
+  assert.equal(allExportedIds.size, 135);
   for (const record of GAMBLE_RECORDS) {
     assert.ok(allExportedIds.has(record.id), `No component exported for ${record.id}`);
   }

@@ -8,7 +8,9 @@ export type MangaSeriesId =
   | 'alice-in-borderland'
   | 'gambling-emperor-zero'
   | 'one-outs'
-  | 'acma-game';
+  | 'acma-game'
+  | 'the-genius'
+  | 'devils-plan';
 
 export type GambleCategory =
   | '全部类型'

@@ -9,6 +9,15 @@
 }
 
 @font-face {
+  font-family: "PingFangLaiJiangHuLangYaFallback";
+  src: local("PingFang SC"), local("Hiragino Sans GB"), local("Microsoft YaHei"), local("Songti SC"), local("Noto Serif CJK SC"), local("DejaVu Serif");
+  ascent-override: 90.04%;
+  descent-override: 1.56%;
+  line-gap-override: 9.96%;
+  size-adjust: 92%;
+}
+
+@font-face {
   font-family: "HuiwenMincho";
   src: url("/fonts/HuiwenMincho-subset.woff2") format("woff2");
   font-weight: 400 700;
@@ -16,10 +25,18 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "HuiwenMinchoFallback";
+  src: local("Songti SC"), local("STSong"), local("SimSun"), local("Noto Serif CJK SC"), local("DejaVu Serif");
+  ascent-override: 83.1%;
+  descent-override: 22.1%;
+  line-gap-override: 0%;
+}
+
 @theme {
-  --font-display: "PingFangLaiJiangHuLangYa", "HuiwenMincho", "Songti SC", serif;
-  --font-mincho: "HuiwenMincho", "Songti SC", "STSong", Georgia, serif;
-  --font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Heiti SC", sans-serif;
+  --font-display: "PingFangLaiJiangHuLangYa", "PingFangLaiJiangHuLangYaFallback", "HuiwenMincho", "Songti SC", serif;
+  --font-mincho: "HuiwenMincho", "HuiwenMinchoFallback", "Songti SC", "STSong", Georgia, serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Heiti SC", sans-serif;
 }
 
 /* ==================== 2 THEMES: DARK & LIGHT ==================== */
@@ -171,31 +188,18 @@
     box-shadow 260ms ease;
 }
 
-/* Silky 60fps in-place scaling for interactive list cards */
+/* Smooth in-place hover elevation without promoting 135+ idle GPU compositor layers */
 .collector-card-interactive {
   position: relative;
   z-index: 0;
-  transform: translate3d(0, 0, 0) scale(1);
-  transform-origin: center center;
-  backface-visibility: hidden;
-  will-change: transform;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 244px;
   box-shadow: var(--card-shadow);
   transition:
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    z-index 0ms linear 340ms;
-}
-
-.collector-card-interactive::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: var(--card-shadow-hover);
-  opacity: 0;
-  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 0;
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collector-card-interactive:focus-within {
@@ -206,39 +210,25 @@
   .collector-card-interactive:hover,
   .collector-card-interactive:focus-within {
     z-index: 20;
-    transform: translate3d(0, 0, 0) scale(1.012);
-    transition:
-      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      z-index 0ms linear 0ms;
-  }
-
-  .collector-card-interactive:hover::after,
-  .collector-card-interactive:focus-within::after {
-    opacity: 1;
+    transform: translateY(-2px);
+    box-shadow: var(--card-shadow-hover);
   }
 }
 
 @media (hover: none) {
   .collector-card-interactive:active {
-    transform: translate3d(0, 0, 0) scale(0.992);
+    transform: scale(0.992);
     opacity: 0.94;
     transition: transform 140ms ease, opacity 140ms ease;
   }
 }
 
-/* Silky 60fps whole-item scaling for top cover shelf */
+/* Smooth whole-item hover scaling for top cover shelf without permanent GPU layers */
 .cover-rail-item {
   position: relative;
   z-index: 0;
-  transform: translate3d(0, 0, 0) scale(1);
   transform-origin: center center;
-  backface-visibility: hidden;
-  will-change: transform;
-  transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    z-index 0ms linear 320ms;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cover-rail-item:focus-visible {
@@ -249,16 +239,13 @@
   .cover-rail-item:hover,
   .cover-rail-item:focus-visible {
     z-index: 20;
-    transform: translate3d(0, 0, 0) scale(1.035);
-    transition:
-      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-      z-index 0ms linear 0ms;
+    transform: scale(1.035);
   }
 }
 
 @media (hover: none) {
   .cover-rail-item:active {
-    transform: translate3d(0, 0, 0) scale(0.98);
+    transform: scale(0.98);
     opacity: 0.92;
     transition: transform 140ms ease, opacity 140ms ease;
   }
@@ -272,13 +259,18 @@
   box-shadow: var(--cover-shadow);
 }
 
+/* Smooth opacity-only fade-in when covers finish loading (no GPU transform layer bloat) */
+.cover-fade-img {
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Single-elevation depth for borderless diagram stage wrapper */
 .diagram-stage > div > div:first-child {
   box-shadow: var(--card-shadow);
 }
 
 .disclosure-reveal {
-  animation: pageReveal 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageReveal 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Clean hidden horizontal scrollbar for the top manga cover strip */
@@ -297,15 +289,24 @@ input[type="search"]::-webkit-search-decoration {
   appearance: none;
 }
 
-/* Natural editorial view, banner, and dialog entrance transitions */
+/* Natural editorial view, banner, and dialog entrance transitions (never retain transform after settle) */
 @keyframes pageReveal {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
+  }
+}
+
+@keyframes subtleFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -321,28 +322,32 @@ input[type="search"]::-webkit-search-decoration {
 @keyframes modalPanelLift {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.985);
+    transform: translateY(10px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 }
 
 .page-reveal {
-  animation: pageReveal 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.catalog-fade {
+  animation: subtleFade 200ms ease-out backwards;
 }
 
 .banner-reveal {
-  animation: pageReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageReveal 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .modal-backdrop-enter {
-  animation: modalBackdropFade 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modalBackdropFade 180ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .modal-panel-enter {
-  animation: modalPanelLift 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modalPanelLift 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

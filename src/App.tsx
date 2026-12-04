@@ -141,6 +141,7 @@ export default function App() {
   const [votedSeriesIds, setVotedSeriesIds] = useState<string[]>(loadInitialVotes);
   const [recentGambleIds, setRecentGambleIds] = useState<string[]>(loadInitialRecentIds);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [galleryLightboxOpen, setGalleryLightboxOpen] = useState(false);
   const savedCatalogScrollYRef = useRef<number>(0);
 
   // Server-backed overrides & moderation state (localhost direct OR in-memory Bearer token via /#admin)
@@ -269,7 +270,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onHashChange = () => {
+    const syncFromLocation = () => {
       if (window.location.hash === '#admin') {
         if (canModerate) {
           setModerationOpen(true);
@@ -280,20 +281,26 @@ export default function App() {
       }
       const id = parseGambleIdFromHash();
       setActiveGambleId(id);
+      setActiveImageIndex(0);
+      setGalleryLightboxOpen(false);
       resetDetailEditState();
       setEditNotice(null);
       if (id) {
         setSelectedUpcomingId(null);
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        window.scrollTo({ top: 0, behavior: 'instant' });
       } else {
         const restoreY = savedCatalogScrollYRef.current;
         window.requestAnimationFrame(() => {
-          window.scrollTo({ top: restoreY, behavior: 'auto' });
+          window.scrollTo({ top: restoreY, behavior: 'instant' });
         });
       }
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncFromLocation);
+      window.removeEventListener('popstate', syncFromLocation);
+    };
   }, [canModerate, resetDetailEditState]);
 
   const effectiveGambles = useMemo(
@@ -373,13 +380,14 @@ export default function App() {
       setActiveGambleId(gambleId);
       setSelectedUpcomingId(null);
       setActiveImageIndex(0);
+      setGalleryLightboxOpen(false);
       resetDetailEditState();
       setEditNotice(null);
       const targetHash = `#gamble/${encodeURIComponent(gambleId)}`;
       if (window.location.hash !== targetHash) {
         window.history.pushState(null, '', targetHash);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     },
     [activeGambleId, resetDetailEditState]
   );
@@ -416,6 +424,7 @@ export default function App() {
 
       setActiveGambleId(null);
       setSelectedUpcomingId(null);
+      setGalleryLightboxOpen(false);
       resetDetailEditState();
       setEditNotice(null);
       if (seriesId !== undefined) {
@@ -426,10 +435,13 @@ export default function App() {
 
       if (shouldRestoreScroll) {
         window.requestAnimationFrame(() => {
-          window.scrollTo({ top: restoreY, behavior: 'auto' });
+          window.scrollTo({ top: restoreY, behavior: 'instant' });
         });
       } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({
+          top: 0,
+          behavior: activeGambleId !== null ? 'instant' : 'smooth',
+        });
       }
     },
     [activeGambleId, resetDetailEditState]
@@ -437,7 +449,15 @@ export default function App() {
 
   // Keyboard shortcuts on detail view: ArrowLeft (prev), ArrowRight (next), Escape (return to list)
   useEffect(() => {
-    if (!activeGamble || isEditingDetail || moderationOpen || adminAuthOpen) return;
+    if (
+      !activeGamble ||
+      isEditingDetail ||
+      moderationOpen ||
+      adminAuthOpen ||
+      galleryLightboxOpen
+    ) {
+      return;
+    }
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -471,6 +491,7 @@ export default function App() {
     isEditingDetail,
     moderationOpen,
     adminAuthOpen,
+    galleryLightboxOpen,
     prevId,
     nextId,
     openGambleDetail,
@@ -841,13 +862,13 @@ export default function App() {
           </a>
 
           {/* Utility Controls: Localhost Admin Entry + Theme + Spoiler */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="relative flex items-center gap-1.5 sm:gap-2 shrink-0">
             {canModerate && (
               <button
                 type="button"
                 data-testid="open-moderation-btn"
                 onClick={() => setModerationOpen(true)}
-                className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 text-xs font-medium tracking-wide border border-[var(--brass-muted)] bg-[var(--bg-card)] text-[var(--brass)] hover:border-[var(--brass)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="catalog-fade absolute right-full mr-1.5 sm:mr-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 text-xs font-medium tracking-wide border border-[var(--brass-muted)] bg-[var(--bg-card)] text-[var(--brass)] hover:border-[var(--brass)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>管理</span>
@@ -1060,13 +1081,14 @@ export default function App() {
                 className="pt-5 sm:pt-8 lg:pt-10 pb-12 sm:pb-16 lg:pb-20"
               >
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-8 lg:gap-11 xl:gap-14 items-start">
-                  <div className="md:col-span-5 md:sticky md:top-20 lg:top-22 w-full max-w-[360px] mx-auto md:max-w-[430px] md:mx-0">
+                  <div className="md:col-span-5 md:sticky md:top-20 w-full max-w-[360px] mx-auto md:max-w-[min(410px,calc((100vh-14.5rem)*128/182))] md:min-w-[240px] md:mx-0">
                     <VerdictSpread
                       key={activeGamble.id}
                       gamble={activeGamble}
                       seriesTitle={activeSeries.title}
                       activeImageIndex={activeImageIndex}
                       onChangeImageIndex={setActiveImageIndex}
+                      onLightboxOpenChange={setGalleryLightboxOpen}
                       isEditing={isEditingDetail}
                       titleOverride={editDraft?.title}
                       draftArtworkUrl={draftArtworkUrl}
@@ -1129,9 +1151,8 @@ export default function App() {
         ) : (
           /* ==================== VIEW 1: HOMEPAGE (ALL GAMBLES) ==================== */
           <div
-            key={`catalog-${activeRailId}`}
             data-testid="home-catalog-view"
-            className="page-reveal max-w-[1360px] mx-auto px-4 sm:px-8"
+            className="max-w-[1360px] mx-auto px-4 sm:px-8"
           >
             <RecentlyViewedStrip
               recentGambles={recentGambles}

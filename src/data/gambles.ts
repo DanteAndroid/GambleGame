@@ -10,6 +10,8 @@ import { GAMBLE_MEDIA_BY_ID } from './gambleGalleries';
 import { NEW_SERIES_GAMBLES_A } from './newSeriesGamblesA';
 import { NEW_SERIES_GAMBLES_B } from './newSeriesGamblesB';
 import { ACMA_GAME_GAMBLES } from './acmaGameGambles';
+import { THE_GENIUS_GAMBLES } from './theGeniusGambles';
+import { DEVILS_PLAN_GAMBLES } from './devilsPlanGambles';
 
 const ART = {
   usoguiAbandonedOriginal: '/assets/aistudio/image_e9240f42.png',
@@ -154,6 +156,30 @@ export const MANGA_SERIES: MangaSeriesInfo[] = [
     signatureLine: '「悪魔のゲームを始めよう。」—— 恶魔的游戏，现在开始。',
     summary:
       'Meeb 原作、惠广史作画的头脑心理战斗代表作。织田集团年轻会长织田照朝围绕传说中拥有 99 把的「恶魔之钥」卷入由恶魔裁决的绝对赌局，凭借洞察规则死角与人性心理，一路破解真伪心眼、百金争夺、五字咒语生存战与三单究明。',
+  },
+  {
+    id: 'the-genius',
+    title: '游戏的法则',
+    japaneseTitle: '더 지니어스 · The Genius',
+    author: '郑中渊 PD（tvN）',
+    era: '2013–2015 · 全4季',
+    organization: 'tvN 演播室 · 石榴石赛制',
+    coverUrl: '/assets/manga/cover_the_genius.jpg',
+    signatureLine: '「살아남기 위해선 규칙보다 사람을 먼저 읽어야 한다.」—— 想活下来，得先看穿人心，再看规则。',
+    summary:
+      '韩国心理生存脑力综艺的开山神作，由郑中渊团队连推四季。十三位跨界精英围绕主赛与一对一死斗展开残酷博弈，从洪榛浩单刷封神的《公开与跳过》到《食物链》《黑与白》《十二将棋》与《石榴石小偷》，把合纵连横与规则破局玩到了极致。',
+  },
+  {
+    id: 'devils-plan',
+    title: '魔鬼的计谋',
+    japaneseTitle: '데블스 플랜 · The Devil’s Plan',
+    author: '郑中渊 PD（Netflix）',
+    era: '2023–2025 · 第1–2季',
+    organization: '魔鬼大楼 · 生活区与死亡空间',
+    coverUrl: '/assets/manga/cover_devils_plan.jpg',
+    signatureLine: '「피스가 0개가 되는 순간, 탈락입니다.」—— 皮斯归零的那一刻，即刻淘汰。',
+    summary:
+      '郑中渊联手 Netflix 打造的七日密闭脑力生存战，涵括第一季与第二季《死亡空间》。玩家以「皮斯」作命，在《病毒游戏》《规则竞赛》《算式大小》《九子棋》以及第二季《腐败警察》《未知棋局 Unknown》《平衡播棋》里于合作与背叛间搏杀。',
   },
 ];
 
@@ -1564,7 +1590,13 @@ const CORE_BY_ID: Record<string, GambleRecord> = Object.fromEntries(
 );
 
 const NEW_SERIES_BY_ID: Record<string, GambleRecord> = Object.fromEntries(
-  [...NEW_SERIES_GAMBLES_A, ...NEW_SERIES_GAMBLES_B, ...ACMA_GAME_GAMBLES].map((record) => [
+  [
+    ...NEW_SERIES_GAMBLES_A,
+    ...NEW_SERIES_GAMBLES_B,
+    ...ACMA_GAME_GAMBLES,
+    ...THE_GENIUS_GAMBLES,
+    ...DEVILS_PLAN_GAMBLES,
+  ].map((record) => [
     record.id,
     record,
   ])
@@ -1702,6 +1734,28 @@ const CANONICAL_ORDER: string[] = [
   'acma-silent-staring',
   'acma-five-spell-survival',
   'acma-word-investigation',
+  // 《游戏的法则》全 10 场（第一季至第四季总决赛经典主赛与死斗）
+  'genius-123-game',
+  'genius-scamming-horse',
+  'genius-open-pass',
+  'genius-kongs-dilemma',
+  'genius-indian-poker',
+  'genius-food-chain',
+  'genius-black-and-white',
+  'genius-twelve-janggi',
+  'genius-horror-race',
+  'genius-garnet-thief',
+  // 《魔鬼的计谋》全 10 场（第 1 季 & 第 2 季 死亡空间）
+  'devils-virus-game',
+  'devils-rules-race',
+  'devils-secret-number',
+  'devils-zoo',
+  'devils-laying-grass',
+  'devils-equation-hilo',
+  'devils-nine-mens-morris',
+  'devils-crooked-cops',
+  'devils-unknown',
+  'devils-balance-mancala',
 ];
 
 const SERIES_PREFIX: Record<MangaSeriesId, string> = {
@@ -1715,6 +1769,8 @@ const SERIES_PREFIX: Record<MangaSeriesId, string> = {
   'gambling-emperor-zero': 'ZERO',
   'one-outs': 'ONEOUTS',
   'acma-game': 'ACMA',
+  'the-genius': 'GENIUS',
+  'devils-plan': 'DEVILS',
 };
 
 const seriesCounters: Record<MangaSeriesId, number> = {
@@ -1728,6 +1784,8 @@ const seriesCounters: Record<MangaSeriesId, number> = {
   'gambling-emperor-zero': 0,
   'one-outs': 0,
   'acma-game': 0,
+  'the-genius': 0,
+  'devils-plan': 0,
 };
 
 export const GAMBLE_RECORDS: GambleRecord[] = CANONICAL_ORDER.map((id) => {

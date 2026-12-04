@@ -6,6 +6,7 @@ import type {
   UpcomingMangaSeries,
 } from '../types/gamble';
 import { getThumbImageUrl } from '../utils/imageUrl';
+import { CoverImage } from './CoverImage';
 
 export type ShelfSelectionId = 'all' | MangaSeriesId | string;
 
@@ -147,14 +148,14 @@ export function SeriesCoverRail({
             >
               <div className="grid grid-cols-3 grid-rows-3 w-full h-full opacity-45 group-hover:opacity-60 transition-opacity duration-300">
                 {mosaicSeries.map((s) => (
-                  <img
+                  <CoverImage
                     key={s.id}
                     src={getThumbImageUrl(s.coverUrl)}
                     alt=""
-                    aria-hidden="true"
-                    loading="eager"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
+                    width={96}
+                    height={136}
+                    ariaHidden={true}
+                    loading="lazy"
                     className="w-full h-full object-cover block"
                   />
                 ))}
@@ -207,13 +208,11 @@ export function SeriesCoverRail({
                       <span className="mt-2 text-[11px] text-[#C8A66E]">{series.author}</span>
                     </div>
                   ) : (
-                    <img
+                    <CoverImage
                       src={getThumbImageUrl(series.coverUrl)}
                       alt={`《${series.title}》单行本封面`}
                       loading={idx < 6 ? 'eager' : 'lazy'}
                       fetchPriority={idx < 3 ? 'high' : 'auto'}
-                      decoding="async"
-                      referrerPolicy="no-referrer"
                       onError={() => markCoverFailed(`${series.id}:${series.coverUrl}`)}
                       className="w-full h-full object-cover block"
                     />
@@ -261,16 +260,14 @@ export function SeriesCoverRail({
                           : 'ring-1 ring-[var(--img-ring)] group-hover:ring-[var(--border-strong)]'
                       }`}
                     >
-                      <img
+                      <CoverImage
                         src={getThumbImageUrl(item.coverUrl)}
                         alt={`《${item.title}》单行本封面`}
                         loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className={`w-full h-full object-cover block transition-[filter,opacity] duration-200 ${
+                        className={`w-full h-full object-cover block transition-[filter,opacity] duration-300 ${
                           active
-                            ? 'saturate-100 opacity-100'
-                            : 'saturate-[0.55] opacity-80 group-hover:saturate-100 group-hover:opacity-100'
+                            ? 'saturate-100'
+                            : 'saturate-[0.55] group-hover:saturate-100'
                         }`}
                       />
                     </div>

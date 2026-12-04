@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import type { GambleRecord, MangaSeriesInfo } from '../types/gamble';
 import { getThumbImageUrl } from '../utils/imageUrl';
+import { CoverImage } from './CoverImage';
 
 interface SeriesBookSectionProps {
   series: MangaSeriesInfo;
@@ -34,15 +35,13 @@ export function SeriesBookSection({
           <div className="lg:col-span-6 grid grid-cols-[88px_1fr] sm:flex sm:flex-row sm:items-stretch gap-x-4 gap-y-4 sm:gap-7">
             <div
               data-testid="series-book-cover"
-              className="w-[88px] sm:w-[184px] shrink-0 aspect-[128/182] sm:aspect-auto sm:min-h-[262px] rounded-md bg-[#141418] overflow-hidden ring-1 ring-white/15 cover-plate-shadow"
+              className="relative w-[88px] sm:w-[184px] shrink-0 aspect-[128/182] sm:aspect-auto sm:min-h-[262px] rounded-md bg-[#141418] overflow-hidden ring-1 ring-white/15 cover-plate-shadow"
             >
-              <img
+              <CoverImage
                 src={getThumbImageUrl(series.coverUrl)}
                 alt={`《${series.title}》漫画封面`}
                 loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover block"
+                className="w-full h-full sm:absolute sm:inset-0 object-cover block"
               />
             </div>
 

@@ -15,7 +15,9 @@ type SeriesChunkKey =
   | 'alice'
   | 'zero'
   | 'one-outs'
-  | 'acma-game';
+  | 'acma-game'
+  | 'the-genius'
+  | 'devils-plan';
 
 const DIRECT_DIAGRAMS: Record<string, ComponentType> = {
   'e-card': ECardDiagram,
@@ -156,6 +158,30 @@ const SERIES_GAMBLE_IDS: Record<SeriesChunkKey, readonly string[]> = {
     'acma-five-spell-survival',
     'acma-word-investigation',
   ],
+  'the-genius': [
+    'genius-123-game',
+    'genius-scamming-horse',
+    'genius-open-pass',
+    'genius-kongs-dilemma',
+    'genius-indian-poker',
+    'genius-food-chain',
+    'genius-black-and-white',
+    'genius-twelve-janggi',
+    'genius-horror-race',
+    'genius-garnet-thief',
+  ],
+  'devils-plan': [
+    'devils-virus-game',
+    'devils-rules-race',
+    'devils-secret-number',
+    'devils-zoo',
+    'devils-laying-grass',
+    'devils-equation-hilo',
+    'devils-nine-mens-morris',
+    'devils-crooked-cops',
+    'devils-unknown',
+    'devils-balance-mancala',
+  ],
 };
 
 const ID_TO_SERIES: Record<string, SeriesChunkKey> = {};
@@ -211,6 +237,12 @@ const LAZY_SERIES_HOSTS: Record<SeriesChunkKey, ComponentType<{ gambleId: string
   ),
   'acma-game': makeLazySeriesRenderer(() =>
     import('./diagrams/AcmaGameDiagrams').then((m) => m.ACMA_GAME_DIAGRAMS)
+  ),
+  'the-genius': makeLazySeriesRenderer(() =>
+    import('./diagrams/TheGeniusDiagrams').then((m) => m.THE_GENIUS_DIAGRAMS)
+  ),
+  'devils-plan': makeLazySeriesRenderer(() =>
+    import('./diagrams/DevilsPlanDiagrams').then((m) => m.DEVILS_PLAN_DIAGRAMS)
   ),
 };
 

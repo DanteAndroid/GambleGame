@@ -12,6 +12,7 @@ import { GAMBLE_CATEGORIES } from '../data/gambles';
 import { getCardParticipants, getUpcomingVoteCount } from '../utils/gambleFilters';
 import { getDisplayImageUrl, getThumbImageUrl, hasLocalAsset } from '../utils/imageUrl';
 import { MangaSilhouette } from './MangaSilhouette';
+import { CoverImage } from './CoverImage';
 
 interface GambleCatalogProps {
   filteredGambles: GambleRecord[];
@@ -103,12 +104,11 @@ export function GambleCatalog({
 
         <div className="collector-card bg-[var(--bg-card)] border border-[var(--border-subtle)] p-6 sm:p-10">
           <div className="flex flex-col md:flex-row items-start gap-8 sm:gap-10">
-            <div className="w-44 sm:w-[210px] shrink-0 aspect-[128/182] overflow-hidden bg-[var(--bg-img)] cover-plate-shadow ring-1 ring-[var(--img-ring)]">
-              <img
+            <div className="relative w-44 sm:w-[210px] shrink-0 aspect-[128/182] overflow-hidden bg-[var(--bg-img)] cover-plate-shadow ring-1 ring-[var(--img-ring)]">
+              <CoverImage
                 src={getDisplayImageUrl(selectedUpcoming.coverUrl)}
                 alt={`《${selectedUpcoming.title}》单行本封面`}
-                decoding="async"
-                referrerPolicy="no-referrer"
+                loading="eager"
                 className="w-full h-full object-cover block"
               />
             </div>
@@ -274,12 +274,11 @@ export function GambleCatalog({
       {/* Focused Series Monograph Banner When Filtered to One Live Series */}
       {activeSeriesInfo && (
         <div className="mt-6 collector-card bg-[var(--bg-card)] border border-[var(--border-subtle)] p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-7">
-          <div className="w-20 sm:w-[92px] shrink-0 aspect-[128/182] overflow-hidden bg-[var(--bg-img)] cover-plate-shadow ring-1 ring-[var(--img-ring)]">
-            <img
+          <div className="relative w-20 sm:w-[92px] shrink-0 aspect-[128/182] overflow-hidden bg-[var(--bg-img)] cover-plate-shadow ring-1 ring-[var(--img-ring)]">
+            <CoverImage
               src={getThumbImageUrl(activeSeriesInfo.coverUrl)}
               alt={`《${activeSeriesInfo.title}》封面`}
-              decoding="async"
-              referrerPolicy="no-referrer"
+              loading="eager"
               className="w-full h-full object-cover block"
             />
           </div>
@@ -409,7 +408,7 @@ export function GambleCatalog({
                   className="grid grid-cols-[104px_1fr] sm:grid-cols-[164px_1fr] h-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)]"
                 >
                   {/* Left: Full-Bleed Japanese Manga B6 Ratio (128×182mm) */}
-                  <div className="sm:row-span-2 aspect-[128/182] sm:aspect-auto sm:h-full sm:min-h-[234px] overflow-hidden bg-[var(--bg-img)] border-r border-[var(--border-subtle)]">
+                  <div className="relative sm:row-span-2 aspect-[128/182] sm:aspect-auto sm:h-full sm:min-h-[234px] overflow-hidden bg-[var(--bg-img)] border-r border-[var(--border-subtle)]">
                     {failedImages.has(`${gamble.id}:${cardImage}`) || !hasLocalAsset(cardImage) ? (
                       <div
                         className="w-full h-full bg-[#09090B] flex items-center justify-center p-4 sm:p-5"
@@ -418,14 +417,12 @@ export function GambleCatalog({
                         <MangaSilhouette motif={gamble.motif} className="w-20 sm:w-28 h-auto" />
                       </div>
                     ) : (
-                      <img
+                      <CoverImage
                         src={getThumbImageUrl(cardImage)}
                         alt={gamble.title}
                         loading={idx < 4 ? 'eager' : 'lazy'}
-                        decoding="async"
-                        referrerPolicy="no-referrer"
                         onError={() => handleImageError(`${gamble.id}:${cardImage}`)}
-                        className={`w-full h-full object-cover block ${
+                        className={`w-full h-full sm:absolute sm:inset-0 object-cover block ${
                           gamble.cardImagePosition ?? 'object-center'
                         }`}
                       />
@@ -436,7 +433,7 @@ export function GambleCatalog({
                   <div className="p-3.5 sm:px-6 sm:pt-5 sm:pb-4 min-w-0 flex flex-col justify-between">
                     <div>
                       {/* Row 1: Title + Top-Right Category */}
-                      <div className="flex items-baseline justify-between gap-2.5 sm:gap-3">
+                      <div className="flex items-center justify-between gap-2.5 sm:gap-3">
                         <h3 className="font-mincho font-normal text-[17.5px] sm:text-[22px] leading-[1.3] tracking-[0.01em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
                           {gamble.title}
                         </h3>
